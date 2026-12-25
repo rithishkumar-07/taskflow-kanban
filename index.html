@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TaskFlow — Mini Kanban Board</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #0f172a; color: #f8fafc; padding: 24px; min-height: 100vh; }
+    header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 24px; }
+    h1 { font-size: 1.5rem; letter-spacing: -0.02em; }
+    .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+    input, select, button { padding: 8px 12px; border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #f8fafc; font-size: 0.9rem; }
+    button { background: #3b82f6; border: none; font-weight: 600; cursor: pointer; }
+    button:hover { background: #2563eb; }
+    .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+    .column { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px; min-height: 360px; }
+    .column h2 { font-size: 1rem; margin-bottom: 12px; color: #94a3b8; display: flex; justify-content: space-between; }
+    .task { background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 12px; margin-bottom: 10px; }
+    .task-title { font-weight: 500; margin-bottom: 8px; }
+    .task-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.78rem; color: #94a3b8; }
+    .badge { padding: 2px 8px; border-radius: 99px; font-weight: 600; }
+    .High { background: #7f1d1d; color: #fca5a5; }
+    .Medium { background: #78350f; color: #fcd34d; }
+    .Low { background: #14532d; color: #86efac; }
+    .actions { display: flex; gap: 6px; margin-top: 8px; }
+    .actions button { padding: 4px 8px; font-size: 0.75rem; background: #334155; }
+    .actions button.del { background: #7f1d1d; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>TaskFlow <span style="color:#64748b;font-weight:400;">| Mini Linear Clone</span></h1>
+    <div class="controls">
+      <input id="taskInput" type="text" placeholder="Add a new task..." />
+      <select id="priorityInput">
+        <option value="High">High</option>
+        <option value="Medium" selected>Medium</option>
+        <option value="Low">Low</option>
+      </select>
+      <button onclick="addTask()">+ Add Task</button>
+    </div>
+  </header>
+
+  <main class="board">
+    <section class="column" id="todo"><h2>To Do <span id="todo-count">0</span></h2><div class="list"></div></section>
+    <section class="column" id="inprogress"><h2>In Progress <span id="inprogress-count">0</span></h2><div class="list"></div></section>
+    <section class="column" id="done"><h2>Done <span id="done-count">0</span></h2><div class="list"></div></section>
+  </main>
+
+  <script>
+    let tasks = JSON.parse(localStorage.getItem('taskflow_tasks')) || [
+      { id: 1, title: 'Design database schema & API routes', priority: 'High', status: 'todo' },
+      { id: 2, title: 'Build responsive Kanban UI shell', priority: 'Medium', status: 'inprogress' },
+      { id: 3, title: 'Initialize GitHub repository', priority: 'Low', status: 'done' }
+    ];
+
+    function saveAndRender() {
+      localStorage.setItem('taskflow_tasks', JSON.stringify(tasks));
+      ['todo', 'inprogress', 'done'].forEach(status => {
+        const list = document.querySelector(`#${status} .list`);
+        const filtered = tasks.filter(t => t.status === status);
+        document.getElementById(`${status}-count`).textContent = filtered.length;
+        list.innerHTML = filtered.map(t => `
+          <div class="task">
+            <div class="task-title">${t.title}</div>
+            <div class="task-meta">
+              <span class="badge ${t.priority}">${t.priority}</span>
+              <span>#${t.id}</span>
+            </div>
+            <div class="actions">
+              ${status !== 'todo' ? `<button onclick="moveTask(${t.id}, 'todo')">To Do</button>` : ''}
+              ${status !== 'inprogress' ? `<button onclick="moveTask(${t.id}, 'inprogress')">Doing</button>` : ''}
+              ${status !== 'done' ? `<button onclick="moveTask(${t.id}, 'done')">Done</button>` : ''}
+              <button class="del" onclick="deleteTask(${t.id})">✕</button>
+            </div>
+          </div>
+        `).join('');
+      });
+    }
+
+    function addTask() {
+      const input = document.getElementById('taskInput');
+      const priority = document.getElementById('priorityInput').value;
+      const title = input.value.trim();
+      if (!title) return;
+      tasks.unshift({ id: Math.floor(Math.random() * 900 + 100), title, priority, status: 'todo' });
+      input.value = '';
+      saveAndRender();
+    }
+
+    function moveTask(id, newStatus) {
+      tasks = tasks.map(t => t.id === id ? { ...t, status: newStatus } : t);
+      saveAndRender();
+    }
+
+    function deleteTask(id) {
+      tasks = tasks.filter(t => t.id !== id);
+      saveAndRender();
+    }
+
+    saveAndRender();
+  </script>
+</body>
+</html>
