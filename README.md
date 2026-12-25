@@ -1,5 +1,4 @@
-# taskflow-kanban
-A fast, clean mini Kanban board (Linear-inspired) built with HTML, CSS, and JavaScript.
+
 # TaskFlow — Mini Kanban Board
 
 A lightweight, Linear-inspired Kanban board built with vanilla HTML, CSS, and JavaScript.
